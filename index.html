@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>v1</title>
+<meta name="claude:search" content="Working prototype of a CV review booking site in Indonesian. A client picks a weekday and one of five time slots on a live calendar, fills in a short form, goes through a simulated payment, then gets a WhatsApp link and can follow the status of the booking. Bookings are shared between everyone who can take part. Dark desk illustration, off-white cards and sand-coloured bars. Also: appointment scheduler, consultation booking, queue.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=PT+Serif:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f9f9f8,#171513);--card:light-dark(#fff,#211e1b);--ink:light-dark(#1b1917,#f3efe9);--mute:light-dark(#635d56,#b0a89e);--line:light-dark(#dedbd6,#3a3530);--sand:light-dark(#f2ece0,#2c2721);--tan:#e6d0aa;--ok:light-dark(#13773f,#5fd08f);--bad:light-dark(#a32a1c,#ff9c8c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:32px;line-height:1.1;letter-spacing:-.02em}h2{font-size:21px;line-height:1.25}h3{font-size:16px}
+.wrap{max-width:1120px;margin:auto;padding:0 max(16px,3vw)}
+button,.btn{font:500 15px/1.2 Inter,system-ui,sans-serif;min-height:44px;padding:10px 16px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover:not(:disabled),.btn:hover{border-color:var(--ink)}
+button:disabled{color:var(--mute);cursor:not-allowed;background:transparent}
+.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}.wa{background:#13773f;border-color:#13773f;color:#fff}
+.full{width:100%}
+:focus-visible{outline:3px solid #b98a3c;outline-offset:2px}
+input,select{font:16px Inter,system-ui,sans-serif;width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink)}
+label{display:block;font-weight:500;font-size:15px}label input,label select{margin-top:6px;font-weight:400}
+.card{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:16px}
+.bar{background:var(--sand);border:1px solid var(--line);border-radius:9px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tag{display:inline-block;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:3px 9px;font-size:14px}
+.mute{color:var(--mute)}.ok{color:var(--ok)}.bad{color:var(--bad)}.sm{font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sp{justify-content:space-between}.st{display:grid;gap:14px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-v="beranda">
+
+<style>
+.top{position:relative;z-index:2;border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+.top a{color:inherit;text-decoration:none;padding:10px 0}
+.top nav{display:flex;gap:24px}
+.logo small{font-weight:500;font-size:14px;opacity:.75}.logo{user-select:none;font-weight:700;font-size:19px;line-height:1;letter-spacing:-.02em}
+[data-v=beranda] .top{position:absolute;left:0;right:0;color:#fff;border:0}
+[data-v=admin] .cl,body:not([data-v=admin]) .ad{display:none}
+.stage{position:relative}
+@media(max-width:520px){.top nav{gap:16px;font-size:15px}}
+</style>
+<div class="stage">
+<header class="top"><div class="wrap"><a class="logo" href="#beranda">Cek CV <small>v1</small></a><nav class="cl" aria-label="Menu"><a href="#cara-kerja">Cara kerja</a><a href="#jadwal">Pilih jadwal</a></nav><nav class="ad"><a href="#beranda">Lihat sebagai klien</a></nav></div></header>
+
+<style>
+.hero{position:relative;min-height:min(78vh,700px);display:grid;place-items:center;background:#241d18;color:#fff;overflow:hidden;text-align:center}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero div{position:relative;padding:110px 20px 90px;max-width:640px}
+.hero h1{font:700 clamp(38px,6vw,56px)/1.05 "PT Serif",Georgia,serif;text-shadow:0 2px 14px #0009;text-wrap:balance}
+.hero p{margin:16px auto 24px;max-width:30em;text-shadow:0 1px 8px #000c}
+.hero .row{justify-content:center}.hero .btn{text-shadow:none;min-width:140px;border:0;background:#fff;color:#1b1917}.hero .btn+.btn{background:var(--tan);color:#4a2f12}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:24px 0 0;padding:0;list-style:none;border-top:2px solid var(--ink)}
+.steps li{padding:16px 20px 0 0}.steps b{display:block;margin-bottom:4px}
+.sect{padding-block:clamp(36px,5vw,64px)}
+.price{background:var(--sand);border-block:1px solid var(--line)}
+.price .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px 48px;padding-block:32px}
+.big{font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
+footer{padding:24px 0 40px;font-size:14px;color:var(--mute)}
+@media(max-width:760px){.steps{grid-template-columns:1fr 1fr}}
+</style>
+<main>
+<section id="v-beranda">
+<div class="hero">
+<svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="d1" x2=".4" y2="1"><stop stop-color="#5a4838"/><stop offset="1" stop-color="#2a201a"/></linearGradient>
+<linearGradient id="d2" x2="0" y2="1"><stop stop-color="#1d1815"/><stop offset="1" stop-color="#4a3a2d"/></linearGradient>
+<linearGradient id="d3" x2="-.3" y2="1"><stop stop-color="#6d5d4c"/><stop offset="1" stop-color="#2b231d"/></linearGradient>
+<linearGradient id="sh" x2="0" y2="1"><stop stop-color="#0f0c0a" stop-opacity=".75"/><stop offset="1" stop-color="#0f0c0a" stop-opacity="0"/></linearGradient><clipPath id="a"><path d="M0 0h278v700H0z"/></clipPath><clipPath id="b"><path d="M278 0h644v700H278z"/></clipPath><clipPath id="c"><path d="M922 0h278v700H922z"/></clipPath>
+<g id="cv"><path d="M10 12h300v424H10z" fill="#0006"/><path d="M0 0h300v424H0z" fill="#ece5d8"/><path d="M0 0h96v424H0z" fill="#d6cab5"/><circle cx="48" cy="54" r="28" fill="#8b7660"/><circle cx="48" cy="47" r="10" fill="#ece5d8"/><path d="M29 72a19 15 0 0 1 38 0z" fill="#ece5d8"/>
+<path d="M118 34h130v14H118zM118 58h84v7h-84z" fill="#3a2f26"/><g fill="#a89b88"><path d="M118 116h158v5H118zM118 130h146v5H118zM118 144h152v5H118zM118 200h150v5H118zM118 214h158v5H118zM118 228h120v5H118zM118 284h158v5H118zM118 298h134v5H118zM118 312h148v5H118zM118 366h140v5H118zM118 380h112v5H118z"/><path d="M16 112h64v5H16zM16 126h52v5H16zM16 140h60v5H16zM16 200h64v5H16zM16 214h44v5H16zM16 228h56v5H16z"/></g>
+<g fill="#6b5643"><path d="M118 94h62v8h-62zM118 178h80v8h-80zM118 262h54v8h-54zM118 344h70v8h-70z"/></g></g>
+</defs>
+<g clip-path="url(#a)"><path d="M0 0h278v700H0z" fill="url(#d1)"/><g transform="translate(-60 120) rotate(-9) scale(1.45)"><use href="#cv"/><path d="M112 196h166v26H112z" fill="#e0b04e" opacity=".55"/><path d="M108 258c40-14 150-14 172 10 14 40-10 62-90 62-70 0-96-20-88-46 4-14 14-22 30-28" fill="none" stroke="#b3402e" stroke-width="3.5"/></g></g>
+<g clip-path="url(#b)"><path d="M278 0h644v700H278z" fill="url(#d2)"/><path d="M278 560 922 470v230H278z" fill="#5d4937"/><path d="M278 560 922 470v8L278 568z" fill="#8d7356"/>
+<use href="#cv" transform="translate(395 548) rotate(-5) scale(1.05)"/><use href="#cv" transform="translate(600 520) rotate(7) scale(1.05)"/>
+<g transform="translate(560 610) rotate(-24)"><path d="M6 12h190v12H6z" fill="#0006"/><path d="M0 0h170v13H0z" fill="#e6d0aa"/><path d="M0 0h170v4H0z" fill="#fff3d9"/><path d="M170 0l26 6.500-26 6.500z" fill="#2b2013"/><path d="M0 0h22v13H0z" fill="#8d5f2c"/></g></g>
+<g clip-path="url(#c)"><path d="M922 0h278v700H922z" fill="url(#d3)"/><g transform="translate(958 130) rotate(8)"><rect x="12" y="16" width="290" height="600" rx="38" fill="#0006"/><rect width="290" height="600" rx="38" fill="#14110f"/><rect x="11" y="11" width="268" height="578" rx="28" fill="#e9e1d3"/><path d="M11 39a28 28 0 0 1 28-28h212a28 28 0 0 1 28 28v36H11z" fill="#1f6a43"/><circle cx="46" cy="50" r="15" fill="#e9e1d3"/><path d="M72 40h90v8H72zM72 54h54v6H72z" fill="#e9e1d3"/>
+<rect x="66" y="100" width="198" height="92" rx="12" fill="#bfe0c4"/><path d="M82 118h150v7H82zM82 134h164v7H82zM82 150h108v7H82z" fill="#3d6b4c"/><rect x="26" y="212" width="176" height="66" rx="12" fill="#fff"/><path d="M42 230h136v7H42zM42 246h92v7H42z" fill="#8b7f70"/><rect x="104" y="298" width="160" height="112" rx="12" fill="#bfe0c4"/><path d="M118 312h132v62H118z" fill="#fff"/><path d="M130 324h60v7h-60zM130 340h104v5H130zM130 352h88v5h-88z" fill="#6b5643"/><path d="M118 386h90v7h-90z" fill="#3d6b4c"/><rect x="26" y="430" width="196" height="50" rx="12" fill="#fff"/><path d="M42 450h150v7H42z" fill="#8b7f70"/></g></g>
+<path d="M277 0h2v700h-2zM921 0h2v700h-2z" fill="#0f0c0a"/><path d="M0 0h1200v190H0z" fill="url(#sh)"/>
+</svg>
+<div><h1>CV dicek sampai siap kirim</h1><p>Pilih jadwal Senin sampai Jumat, bayar online, lalu lanjut konsultasi di WhatsApp.</p><p class="row" style="padding:0"><a class="btn" href="#jadwal">Pilih jadwal</a><a class="btn" href="#cara-kerja">Cara kerja</a></p></div>
+</div>
+<div class="wrap sect" id="howto"><h2>Dari pilih tanggal sampai chat dengan admin</h2>
+<ol class="steps"><li><b>Pilih tanggal dan jam</b>Hanya 5 klien per hari, jadi setiap CV dibaca dengan teliti.</li><li><b>Isi data singkat</b>Nama, nomor WhatsApp, dan posisi yang dituju.</li><li><b>Bayar</b>QRIS, transfer virtual account, atau e-wallet.</li><li><b>Chat admin</b>Tombol WhatsApp muncul setelah pembayaran berhasil. Kirim CV di sana.</li></ol></div>
+<div class="price"><div class="wrap"><div><h2>Cek CV dan konsultasi</h2><p class="mute">Satu sesi 60 menit lewat WhatsApp</p></div><div class="big" id="hprice"></div><a class="btn main" href="#jadwal">Pilih jadwal</a></div></div>
+</section>
+
+<style>
+.page{padding-block:28px 48px}
+.prog{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:16px 0 20px;padding:0;list-style:none;font-size:14px;color:var(--mute)}
+.prog li{border-top:4px solid var(--line);padding-top:6px}.prog .on{border-color:var(--ink);color:var(--ink);font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:12px;text-align:center}
+.cal span{font-size:13px;color:var(--mute)}
+.cal button{flex-direction:column;gap:2px;padding:4px 0;min-height:58px;font-size:16px}
+.cal small{font-size:13px;font-weight:400;color:var(--ok);white-space:nowrap}.cal button:disabled{border-color:transparent}.cal button:disabled small{color:var(--mute)}
+.cal .sel,.cal .sel:disabled{background:var(--ink);color:var(--bg)}.cal .sel small,.cal .sel:disabled small{color:inherit}
+.slot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px 10px 16px}
+.slots{display:grid;gap:8px;margin-top:12px}
+.sum{display:grid;grid-template-columns:auto 1fr;gap:8px 20px;margin:0}.sum dt{color:var(--mute)}.sum dd{margin:0;text-align:right;font-weight:600;overflow-wrap:anywhere}
+.pay{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pay button[aria-pressed=true]{border:2px solid var(--ink);font-weight:700}
+.qr{width:190px;height:190px;margin:auto;display:block;background:#fff;padding:10px;border-radius:8px;border:1px solid var(--line)}
+.va{font-size:22px;font-weight:700;text-align:center;padding:28px 0}
+.msg{white-space:pre-wrap;background:light-dark(#dcefdc,#1f3a2a);border-radius:10px;padding:14px;font-size:15px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.cal small{font-size:13px}}
+</style>
+<section id="v-jadwal" class="wrap page" hidden></section>
+
+<style>
+.week{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0 20px}
+.week button{display:block;text-align:left;padding:12px;min-height:92px}.week b{display:block;font-size:17px}.week .sel{border:2px solid var(--ink);background:var(--sand)}
+.pip{display:flex;gap:3px;margin:8px 0 6px}.pip i{flex:1;height:9px;border-radius:2px;background:var(--line)}.pip .w{background:#d29a3a}.pip .p{background:#4e7fb5}.pip .s{background:#3c9a63}
+.adm{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:20px;align-items:start}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.q{display:grid;gap:10px;margin-top:12px}.q .card{display:grid;gap:10px}
+.stt{font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:7px}.stt::before{content:"";width:11px;height:11px;border-radius:3px;background:var(--c)}
+.empty{border-style:dashed;text-align:center;color:var(--mute);padding:18px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1b1917;color:#fff;border-radius:9px;padding:10px 12px 10px 18px;display:flex;gap:12px;align-items:center;z-index:9;width:max-content;max-width:calc(100vw - 32px)}#toast button{background:#fff;color:#1b1917}
+@media(max-width:820px){.adm{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.week{gap:5px}.week button{padding:8px 6px;font-size:13px}.week b{font-size:14px}}
+</style>
+<section id="v-admin" class="wrap page" hidden></section>
+</main>
+</div>
+<footer class="wrap">Jam konsultasi Senin sampai Jumat, 09:00 sampai 17:00 WIB. Ini prototipe v1: harga masih contoh dan pembayaran hanya simulasi.</footer>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const SLOT=['09:00','10:30','13:00','14:30','16:00'],MAX=SLOT.length,HOLD=9e5;
+const HOL={'01-01':1,'05-01':1,'06-01':1,'08-17':1,'12-25':1};
+const end=t=>String(+t.slice(0,2)+1).padStart(2,'0')+t.slice(2);
+const wib=o=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',...o}).format(new Date());
+const today=()=>wib({year:'numeric',month:'2-digit',day:'2-digit'}),clock=()=>wib({hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+// Dates are plain yyyy-mm-dd strings handled in UTC, so the viewer's time zone never shifts a day.
+const D=s=>new Date(s+'T00:00:00Z'),iso=d=>d.toISOString().slice(0,10),add=(s,n)=>{const d=D(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)};
+const f=(s,o)=>new Intl.DateTimeFormat('id-ID',{timeZone:'UTC',...o}).format(D(s)),long=s=>f(s,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),short=s=>f(s,{weekday:'short',day:'numeric',month:'short'});
+const rp=n=>'Rp '+Number(n).toLocaleString('id-ID');
+const work=s=>{const g=D(s).getUTCDay();return g>0&&g<6},next=s=>{do s=add(s,1);while(!work(s));return s};
+const rnd=n=>Array.from({length:n},()=>'ACDEFGHJKMNPQRTUVWXY34679'[Math.random()*25|0]).join('');
+const ST={w:['Menunggu','#d29a3a'],p:['Diproses','#4e7fb5'],s:['Selesai','#3c9a63']};
+const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+
+// Shared data. slots: which times are taken, no names in it, everyone reads.
+// orders/<client id>: names and numbers, readable by that client and by admins only. config: admins write.
+let db=null,me='',role=false,live=false,ready=false,stale=false,busy=false,TAB=rnd(8);
+let slots=new Map(),orders=[],mine=[],cfg={price:75000,wa:'',off:[]};
+const key=(d,t)=>d+'_'+t.replace(':','');
+const held=v=>!!v&&!v.id&&v.hold>Date.now(),mineHold=v=>held(v)&&v.tab===TAB;
+const taken=(d,t)=>{const v=slots.get(key(d,t));return !!(v&&(v.id||held(v)&&!mineHold(v)))||!live&&mine.some(o=>o.d===d&&o.t===t)};
+const closed=d=>!work(d)||!!HOL[d.slice(5)]||cfg.off.includes(d);
+const open=(d,t)=>!closed(d)&&!taken(d,t)&&(d>today()||d===today()&&t>clock());
+const left=d=>SLOT.filter(t=>open(d,t)).length,LAST=()=>add(today(),45);
+const first=()=>{let d=today();while(!left(d)&&d<LAST())d=add(d,1);return d};
+const at=(d,t)=>orders.find(x=>x.d===d&&x.t===t),of=d=>orders.filter(x=>x.d===d);
+
+let U={step:1,date:'',time:'',m:'',dr:{nama:'',wa:'',posisi:''},via:'QRIS',till:0,done:'',note:'',ad:work(today())?today():next(today()),tab:'day',q:'',mv:'',cx:''};
+const link=(n,txt)=>'https://wa.me/'+String(n).replace(/\D/g,'')+'?text='+encodeURIComponent(txt);
+const num=s=>{let n=String(s).replace(/\D/g,'');if(n.startsWith('0'))n='62'+n.slice(1);else if(n.startsWith('8'))n='62'+n;return n};
+const good=s=>/^628\d{7,12}$/.test(num(s)),local=n=>n?'0'+String(n).slice(2):'';
+
+/* ---------- saving ---------- */
+// Two people can press "Lanjut bayar" on the same slot. The short lease makes one of them win.
+const claim=async(d,t,extra)=>{
+  if(!live)return open(d,t);
+  const r=db.doc('slots/'+key(d,t)),a=await r.acquire({holder:TAB,ttlMs:8000});if(!a.acquired)return false;
+  const v=(await r.get()).data()||{};if(v.id||held(v)&&v.tab!==TAB)return false;
+  await r.set({d,t,tab:TAB,...extra});return true};
+const free=(d,t)=>live?db.doc('slots/'+key(d,t)).delete():Promise.resolve();
+const patch=(o,x)=>db.doc('orders/'+o.o).update({items:{[o.id]:x}});
+const setCfg=x=>db.doc('config/main').set({...cfg,...x});
+const book=async o=>{if(!live){mine=[...mine,o];ls.set('cekcv-v1-mine',mine);return}
+  const r=db.doc('orders/'+me),s=await r.get();await(s.exists?r.update({items:{[o.id]:o}}):r.set({items:{[o.id]:o}}))};
+const move=async(o,d,t)=>{const od=o.d,ot=o.t;if(!await claim(d,t,{id:o.id}))throw{code:'taken'};await patch(o,{d,t});await free(od,ot)};
+const why=e=>e?.code==='taken'?'Jam itu baru saja terisi. Pilih yang lain.':e?.code==='quota_exceeded'?'Penyimpanan penuh, data tidak tersimpan.':'Belum tersimpan. Periksa koneksi lalu coba lagi.';
+const run=async(fn,msg,undo)=>{if(busy)return;busy=true;try{await fn();toast(msg,undo)}catch(e){toast(why(e))}finally{busy=false;refresh()}};
+
+/* ---------- client side ---------- */
+const calendar=()=>{
+  const a=U.m+'-01',lead=(D(a).getUTCDay()+6)%7,days=new Date(Date.UTC(+U.m.slice(0,4),+U.m.slice(5),0)).getUTCDate();
+  let h=['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>`<span>${x}</span>`).join('')+'<i></i>'.repeat(lead);
+  for(let i=1;i<=days;i++){const d=U.m+'-'+String(i).padStart(2,'0'),ok=d>=today()&&d<=LAST()&&left(d)>0,
+    l=ok?left(d)+' sisa':d<today()||d>LAST()||!work(d)?'':closed(d)?'Libur':SLOT.every(t=>taken(d,t))?'Penuh':'Tutup';
+    h+=`<button id="d${d}" data-a="date" data-x="${d}" ${ok?'':'disabled'} class="${d===U.date?'sel':''}" aria-pressed="${d===U.date}" aria-label="${long(d)}${l?', '+l:''}">${i}<small>${l}</small></button>`}
+  return h};
+const summary=()=>`<dl class="sum"><dt>Tanggal</dt><dd>${long(U.date)}</dd><dt>Jam</dt><dd>${U.time} - ${end(U.time)} WIB</dd>${U.step>2?`<dt>Nama</dt><dd>${esc(U.dr.nama)}</dd><dt>Posisi</dt><dd>${esc(U.dr.posisi)}</dd>`:''}<dt>Total</dt><dd>${rp(cfg.price)}</dd></dl>`;
+const qr=()=>{let r='',s=7;const z=(x,y)=>x<8&&y<8||x>16&&y<8||x<8&&y>16;for(let y=0;y<25;y++)for(let x=0;x<25;x++){s=(s*73+41)%1009;if(!z(x,y)&&!(y>9&&y<15&&x>3&&x<21)&&s%2)r+=`M${x} ${y}h1v1h-1z`}
+  const e=(x,y)=>`<path d="M${x} ${y}h7v7h-7z"/><path fill="#fff" d="M${x+1} ${y+1}h5v5h-5z"/><path d="M${x+2} ${y+2}h3v3h-3z"/>`;
+  return `<svg class="qr" viewBox="0 0 25 25" role="img" aria-label="Contoh QRIS, tidak bisa dipindai"><path d="${r}"/>${e(0,0)+e(18,0)+e(0,18)}<text x="12.500" y="13.600" font-size="3.400" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">CONTOH</text></svg>`};
+const waText=b=>`Halo Admin, saya sudah bayar jasa cek CV.\n\nKode: ${b.id}\nNama: ${b.nama}\nJadwal: ${long(b.d)}, ${b.t} WIB\nPosisi: ${b.posisi}\n\nBerikut saya kirim CV saya.`;
+const stt=s=>`<span class="stt" style="--c:${(ST[s]||ST.w)[1]}">${(ST[s]||ST.w)[0]}</span>`;
+const tryNote=()=>live?'':'<p class="sm mute">Mode coba: pesananmu hanya tersimpan di browser ini dan tidak masuk ke antrean admin.</p>';
+
+const client=()=>{
+  const el=$('v-jadwal');
+  if(!ready){el.innerHTML='<h1 tabindex="-1" id="ttl">Pilih jadwal</h1><p class="mute" style="margin-top:16px" role="status">Memuat jadwal...</p>';return}
+  if(!U.date){U.date=first();U.m=U.date.slice(0,7)}
+  const T=['','Pilih jadwal','Isi data kamu','Selesaikan pembayaran','Pembayaran berhasil'];
+  let h=`<h1 tabindex="-1" id="ttl">${T[U.step]}</h1><ol class="prog">${['Jadwal','Data','Bayar','WhatsApp'].map((x,i)=>`<li class="${i<U.step?'on':''}">${x}</li>`).join('')}</ol>`;
+  if(stale)h+='<p class="bad sm" role="status" style="margin-bottom:14px">Jadwal belum bisa diperbarui, jadi ketersediaan bisa saja sudah berubah.</p>';
+  if(U.note)h+=`<p class="bad" role="alert" style="margin-bottom:14px">${esc(U.note)}</p>`;
+  if(U.step===1){const my=mine.filter(o=>o.st!=='x'&&o.d>=today()).sort((a,b)=>a.d+a.t<b.d+b.t?-1:1);
+    if(my.length)h+=`<div class="st" style="margin-bottom:20px;gap:8px">${my.map(o=>`<div class="bar" style="flex-wrap:wrap;padding-left:16px"><span><b>Pesananmu: ${short(o.d)}, ${esc(o.t)}</b><br>${stt(o.st)}</span><a class="btn wa" target="_blank" rel="noopener" href="${link(cfg.wa,waText(o))}">Chat admin</a></div>`).join('')}</div>`;
+    h+=`<div class="two"><div class="card"><div class="bar"><button id="mp" data-a="mon" data-x="-1" aria-label="Bulan sebelumnya" ${U.m<=today().slice(0,7)?'disabled':''}>&#8249;</button><b>${f(U.m+'-01',{month:'long',year:'numeric'})}</b><button id="mn" data-a="mon" data-x="1" aria-label="Bulan berikutnya" ${U.m>=LAST().slice(0,7)?'disabled':''}>&#8250;</button></div><div class="cal">${calendar()}</div></div>
+  <div><h2>${long(U.date)}</h2><div class="slots">${SLOT.map(t=>{const o=open(U.date,t);return `<div class="card slot"><div><b>${t} - ${end(t)}</b><br><span class="sm ${o?'ok':'mute'}">${o?'Tersedia':held(slots.get(key(U.date,t)))?'Sedang dibayar klien lain':taken(U.date,t)?'Penuh':'Tutup'}</span></div><button id="s${t}" data-a="time" data-x="${t}" ${o?'':'disabled'} aria-label="Pilih jam ${t}">${o?'Pilih':'Tidak tersedia'}</button></div>`}).join('')}</div></div></div>`}
+  if(U.step===2)h+=`<div class="two"><form class="card st" id="fm" novalidate><label>Nama lengkap<input id="nama" maxlength="80" autocomplete="name" value="${esc(U.dr.nama)}"></label><label>Nomor WhatsApp<input id="wa" type="tel" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="08xx" value="${esc(U.dr.wa)}"></label><label>Posisi yang dituju<input id="posisi" maxlength="80" placeholder="Misalnya: Admin Finance" value="${esc(U.dr.posisi)}"></label><p class="bad sm" id="err" role="alert"></p><p class="sm mute">CV tidak diunggah di sini. Kamu mengirimnya langsung ke admin lewat WhatsApp. Nama dan nomormu hanya bisa dibaca admin.</p><div class="row sp"><button type="button" id="bk" data-a="back">Ganti jadwal</button><button class="main" id="go">Lanjut bayar</button></div></form><div class="card">${summary()}</div></div>`;
+  if(U.step===3)h+=`<div class="two"><div class="card st"><div class="pay" role="group" aria-label="Metode pembayaran">${['QRIS','Virtual account','E-wallet'].map((x,i)=>`<button id="v${i}" data-a="via" data-x="${x}" aria-pressed="${U.via===x}">${x}</button>`).join('')}</div>${U.via==='QRIS'?qr():`<p class="va">${U.via==='E-wallet'?'Buka aplikasi e-wallet':'8808 0000 0000 0000'}</p>`}<p class="mute sm" style="text-align:center">Versi prototipe: jangan kirim uang. Tekan tombol di bawah untuk mensimulasikan pembayaran.</p><button class="main full" id="paid" data-a="paid">Simulasikan pembayaran berhasil</button><button class="full" id="bk" data-a="back">Kembali ke data</button></div><div class="st"><div class="card">${summary()}</div><div class="bar"><span>Jadwal ditahan untukmu</span><b id="cd"></b></div></div></div>`;
+  if(U.step===4){const b=mine.find(x=>x.id===U.done);h+=b?`<div class="two"><div class="card st"><p>Jadwalmu sudah aman. Buka WhatsApp, lalu kirim CV dalam bentuk PDF atau Word.</p><a class="btn wa full" id="wal" target="_blank" rel="noopener" href="${link(cfg.wa,waText(b))}">Chat admin di WhatsApp</a>${cfg.wa?'':'<p class="sm mute">Nomor admin belum diatur, jadi WhatsApp akan memintamu memilih kontak.</p>'}${tryNote()}<button class="full" id="again" data-a="again">Kembali ke jadwal</button></div><div><h2 style="margin-bottom:10px">Pesan yang sudah terisi</h2><div class="msg">${esc(waText(b))}</div></div></div>`:`<button id="again" data-a="again">Kembali ke jadwal</button>`}
+  el.innerHTML=h;tick()};
+
+/* ---------- admin side ---------- */
+const cardA=(b,day)=>{const id=esc(b.id);return `<article class="card"><div class="row sp"><b>${day?'':short(b.d)+', '}${esc(b.t)} - ${end(b.t)}</b>${stt(b.st)}</div><div><h3>${esc(b.nama)}</h3><p class="row" style="margin-top:8px"><span class="tag">${esc(b.posisi)}</span><span class="tag">Lunas (simulasi), ${esc(b.via)}</span><span class="tag">${id}</span>${b.demo?'<span class="tag">Data contoh</span>':''}</p></div>
+<div class="row">${b.wa?`<a class="btn wa" target="_blank" rel="noopener" href="${esc(link(b.wa,`Halo ${b.nama}, ini admin Cek CV untuk pesanan ${b.id}.`))}">Chat klien</a>`:''}${b.st!=='s'?`<button class="main" id="n${id}" data-a="st" data-x="${id}">${b.st==='p'?'Tandai selesai':'Mulai proses'}</button><button id="m${id}" data-a="mv" data-x="${id}" aria-expanded="${U.mv===b.id}">Pindah jadwal</button><button id="x${id}" data-a="cx" data-x="${id}" class="${U.cx===b.id?'bad':''}">${U.cx===b.id?'Yakin batalkan?':'Batalkan'}</button>`:''}</div>
+${U.mv===b.id?`<div class="bar" style="flex-wrap:wrap"><label style="flex:1 1 200px">Jadwal baru<select id="mvs">${opts()}</select></label><button class="main" id="mvok" data-a="mvok" data-x="${id}" style="align-self:end">Simpan</button></div>`:''}</article>`};
+const opts=()=>{let d=today(),o='',n=0;while(n<12&&d<=LAST()){if(left(d)){n++;o+=`<optgroup label="${short(d)}">${SLOT.filter(t=>open(d,t)).map(t=>`<option value="${d}|${t}">${short(d)}, ${t}</option>`).join('')}</optgroup>`}d=add(d,1)}return o};
+const list=()=>{if(!$('list')||document.activeElement?.id==='mvs')return;const q=U.q.trim().toLowerCase();let h;
+  if(U.tab==='day'&&!q)h=SLOT.map(t=>{const b=at(U.ad,t);return b?cardA(b,1):`<div class="card empty">${t} - ${end(t)}, ${held(slots.get(key(U.ad,t)))?'klien sedang membayar':closed(U.ad)?'libur':open(U.ad,t)?'masih kosong':'tidak terisi'}</div>`}).join('');
+  else h=orders.filter(x=>q?(x.nama+' '+x.id+' '+x.posisi+' '+x.wa).toLowerCase().includes(q):x.st!=='s').sort((x,y)=>x.d+x.t<y.d+y.t?-1:1).map(b=>cardA(b)).join('')||`<div class="card empty">${q?'Tidak ada klien yang cocok.':'Tidak ada yang menunggu.'}</div>`;
+  $('list').innerHTML=h};
+const parts=()=>{
+  const mon=add(U.ad,1-D(U.ad).getUTCDay()),w=[0,1,2,3,4].map(i=>add(mon,i)),hol=HOL[U.ad.slice(5)],off=cfg.off.includes(U.ad),n=orders.filter(x=>x.st!=='s').length;
+  $('net').innerHTML=stale?'<p class="bad sm" style="margin-top:10px">Belum tersambung. Data di bawah bisa saja belum terbaru.</p>':'';
+  $('wk').innerHTML=`<div class="bar" style="margin-top:18px"><button id="wp" data-a="wk" data-x="-7" aria-label="Minggu sebelumnya">&#8249;</button><b style="text-align:center">${f(w[0],{day:'numeric',month:'short'})} - ${f(w[4],{day:'numeric',month:'short',year:'numeric'})}</b><button id="wn" data-a="wk" data-x="7" aria-label="Minggu berikutnya">&#8250;</button></div>
+  <div class="week">${w.map(d=>{const a=of(d);return `<button id="w${d}" data-a="ad" data-x="${d}" class="${d===U.ad?'sel':''}" aria-pressed="${d===U.ad}">${d===today()?'Hari ini':f(d,{weekday:'long'})}<b>${f(d,{day:'numeric',month:'short'})}</b><span class="pip">${SLOT.map(t=>{const s=at(d,t)?.st;return `<i class="${ST[s]?s:''}"></i>`}).join('')}</span>${closed(d)&&!a.length?'Libur':a.length+' dari '+MAX}</button>`}).join('')}</div>`;
+  $('tabs').innerHTML=`<button id="t1" data-a="tab" data-x="day" aria-pressed="${U.tab==='day'}">${U.ad===today()?'Hari ini':short(U.ad)}</button><button id="t2" data-a="tab" data-x="all" aria-pressed="${U.tab==='all'}">Semua yang belum selesai (${n})</button>`;
+  $('day').innerHTML=`<div><h3>${long(U.ad)}</h3><p class="sm mute">${hol?'Hari libur nasional, booking tertutup otomatis.':off?'Klien tidak bisa memilih tanggal ini.':'Tutup tanggal ini kalau kamu libur. Pesanan yang sudah masuk tetap ada.'}</p></div><button id="off" data-a="off" ${hol?'disabled':''}>${off?'Buka kembali':'Tutup tanggal ini'}</button>`;
+  $('smp').hidden=!orders.some(o=>o.demo);
+  if(!$('set').dataset.dirty){$('swa').value=local(cfg.wa);$('spr').value=cfg.price}
+  list()};
+const admin=()=>{if(!$('list'))$('v-admin').innerHTML=`<div class="row sp"><h1 tabindex="-1" id="ttl">Antrean klien</h1><p class="row" style="gap:16px">${Object.keys(ST).map(stt).join('')}</p></div><div id="net" role="status"></div><div id="wk"></div>
+  <div class="adm"><div><div class="seg" id="tabs"></div><div class="q" id="list"></div></div>
+  <aside class="st"><label>Cari klien<input id="cari" type="search" placeholder="Nama, kode, atau posisi" value="${esc(U.q)}"></label><div class="card st" id="day"></div>
+  <form class="card st" id="set"><h3>Pengaturan</h3><label>Nomor WhatsApp admin<input id="swa" type="tel" inputmode="tel" placeholder="08xx"></label><label>Harga per CV (Rp)<input id="spr" inputmode="numeric"></label><p class="bad sm" id="serr" role="alert"></p><button id="sset">Simpan pengaturan</button><p class="sm mute">Berlaku untuk semua orang. Nomor ini terlihat oleh klien di tombol WhatsApp.</p></form>
+  <div class="card st" id="smp" hidden><p class="sm mute">Antrean ini masih berisi klien contoh.</p><button id="rm" data-a="rm">Hapus data contoh</button></div></aside></div>`;
+  parts()};
+
+/* ---------- screens ---------- */
+const tick=()=>{const c=$('cd');if(!c||U.step!==3)return;const s=Math.max(0,Math.round((U.till-Date.now())/1000));c.textContent=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');if(!s&&!busy){free(U.date,U.time).catch(()=>{});U.step=1;U.time='';U.note='Waktu pembayaran habis, jadi jadwal dilepas. Silakan pilih lagi.';draw()}};
+let undo=null,tm;const toast=(t,u)=>{const e=$('toast');undo=u;e.innerHTML=`<span>${esc(t)}</span>${u?'<button data-a="undo">Urungkan</button>':''}`;e.hidden=false;clearTimeout(tm);tm=setTimeout(()=>e.hidden=true,6000)};
+// The admin address only opens for the owner and Editors. Anyone else simply gets the home page.
+const view=()=>{const h=location.hash.slice(1);return h==='kelola'&&role?'admin':h==='jadwal'?h:'beranda'};
+const draw=()=>{const v=view(),id=document.activeElement?.id;document.body.dataset.v=v;for(const x of['beranda','jadwal','admin'])$('v-'+x).hidden=x!==v;
+  $('hprice').textContent=rp(cfg.price);
+  if(v==='jadwal')client();if(v==='admin')admin();else $('v-admin').innerHTML='';if(id&&$(id)&&document.activeElement!==$(id))$(id).focus({preventScroll:true})};
+const refresh=()=>{const v=view();if(v==='jadwal'&&(U.step===2||U.step===3)&&$('ttl')&&ready&&$('v-jadwal').querySelector('.two'))return;draw()};
+const go=n=>{U.step=n;U.note='';draw();$('ttl')?.focus({preventScroll:true});scrollTo(0,0)};
+const find=x=>orders.find(o=>o.id===x);
+
+const A={
+  date:x=>{U.date=x;U.note='';draw()},
+  mon:x=>{const d=D(U.m+'-01');d.setUTCMonth(d.getUTCMonth()+ +x);U.m=iso(d).slice(0,7);draw()},
+  time:x=>{U.time=x;go(2)},via:x=>{U.via=x;draw()},
+  back:()=>{if(U.step===3)free(U.date,U.time).catch(()=>{});go(U.step-1)},
+  paid:async()=>{if(busy)return;busy=true;$('paid').disabled=true;const o={id:'CV-'+rnd(4),d:U.date,t:U.time,nama:U.dr.nama.trim(),wa:num(U.dr.wa),posisi:U.dr.posisi.trim(),via:U.via,st:'w'};
+    try{if(!await claim(o.d,o.t,{id:o.id})){U.step=1;U.note='Jam ini baru saja terisi. Silakan pilih yang lain.';busy=false;return draw()}
+      try{await book(o)}catch(e){await free(o.d,o.t).catch(()=>{});throw e}
+      if(!mine.some(x=>x.id===o.id))mine=[...mine,o];U.done=o.id;busy=false;go(4)}
+    catch(e){busy=false;if($('paid'))$('paid').disabled=false;toast(why(e))}},
+  again:()=>{U.dr={nama:'',wa:'',posisi:''};U.time='';U.date='';go(1)},
+  ad:x=>{U.ad=x;U.tab='day';clr()},wk:x=>{U.ad=add(U.ad,+x);clr()},tab:x=>{U.tab=x;clr()},
+  st:x=>{const o=find(x),p=o.st,n=p==='p'?'s':'p';U.cx='';run(()=>patch(o,{st:n}),`${o.nama}: ${ST[n][0].toLowerCase()}`,()=>run(()=>patch(o,{st:p}),'Status dikembalikan'))},
+  mv:x=>{U.mv=U.mv===x?'':x;U.cx='';list();$('mvs')?.focus()},
+  mvok:x=>{const v=$('mvs').value;if(!v)return;const[d,t]=v.split('|'),o={...find(x)};U.mv='';run(async()=>{await move(o,d,t);U.ad=d},`${o.nama} pindah ke ${short(d)}, ${t}`,()=>run(()=>move({...o,d,t},o.d,o.t),'Jadwal dikembalikan'))},
+  cx:x=>{const o=find(x);if(U.cx!==x){U.cx=x;return list()}U.cx='';const p=o.st;run(async()=>{await patch(o,{st:'x'});await free(o.d,o.t)},`Pesanan ${o.nama} dibatalkan`,()=>run(async()=>{if(!await claim(o.d,o.t,{id:o.id}))throw{code:'taken'};await patch(o,{st:p})},'Pesanan dikembalikan'))},
+  off:()=>{const x=U.ad,o=cfg.off,n=o.includes(x)?o.filter(y=>y!==x):[...o,x];run(()=>setCfg({off:n}),o.includes(x)?'Tanggal dibuka kembali':'Tanggal ditutup',()=>run(()=>setCfg({off:o}),'Perubahan dibatalkan'))},
+  rm:()=>{const a=orders.filter(o=>o.demo);run(async()=>{for(const o of a)await free(o.d,o.t);await db.doc('orders/contoh').delete()},'Data contoh dihapus')},
+  undo:()=>{$('toast').hidden=true;undo?.()}};
+const clr=()=>{U.q='';U.mv='';U.cx='';if($('cari'))$('cari').value='';draw()};
+
+let taps=[];
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.x);
+  if(e.target.closest('.logo')){const n=Date.now();taps=[...taps.filter(t=>n-t<3000),n];if(taps.length>4&&role){taps=[];e.preventDefault();location.hash='kelola'}}});
+document.addEventListener('input',e=>{const i=e.target.id;if(i in U.dr)U.dr[i]=e.target.value;if(i==='cari'){U.q=e.target.value;list()}if(i==='swa'||i==='spr')$('set').dataset.dirty=1});
+document.addEventListener('submit',async e=>{e.preventDefault();
+  if(e.target.id==='fm'){if(busy)return;const r=U.dr,m=!r.nama.trim()?['nama','Isi nama lengkap.']:!good(r.wa)?['wa','Nomor WhatsApp belum benar. Mulai dengan 08, lalu 8 sampai 13 angka.']:!r.posisi.trim()?['posisi','Isi posisi yang dituju.']:0;if(m){$('err').textContent=m[1];$(m[0]).focus();return}
+    busy=true;$('go').disabled=true;$('err').textContent='';const till=Date.now()+HOLD;
+    try{let ok;try{ok=await claim(U.date,U.time,{hold:till})}catch(x){if(x?.code!=='invalid_argument')throw x;live=false;mine=ls.get('cekcv-v1-mine')||[];ok=open(U.date,U.time)}
+      busy=false;if(ok){U.till=till;go(3)}else{U.step=1;U.time='';U.note='Jam ini baru saja dipilih orang lain. Silakan pilih yang lain.';draw()}}
+    catch(x){busy=false;if($('go'))$('go').disabled=false;if($('err'))$('err').textContent=why(x)}}
+  if(e.target.id==='set'){const w=$('swa').value.trim(),p=+$('spr').value.replace(/\D/g,'');$('serr').textContent=w&&!good(w)?'Nomor WhatsApp belum benar.':p<1000?'Harga minimal Rp 1.000.':'';if($('serr').textContent)return;const o={wa:cfg.wa,price:cfg.price};delete $('set').dataset.dirty;run(()=>setCfg({wa:w?num(w):'',price:p}),'Pengaturan disimpan',()=>run(()=>setCfg(o),'Pengaturan dikembalikan'))}});
+const route=()=>{draw();if(location.hash==='#cara-kerja')$('howto').scrollIntoView();else scrollTo(0,0)};
+addEventListener('hashchange',route);
+
+/* ---------- connection ---------- */
+const rows=s=>Object.values(s||{}).filter(o=>o&&o.id&&o.d&&SLOT.includes(o.t));
+const connect=async x=>{
+  const user=window.claude?.use?await claude.use('user'):null;
+  role=(await user?.canEdit())??false;const w=(await user?.can('data.write'))??null;me=(await user?.id())??'';
+  if(!me&&role){me=ls.get('cekcv-v1-id')||'tamu-'+rnd(10);ls.set('cekcv-v1-id',me)}
+  db=x;live=!!me&&(role||w!==false);if(!live)mine=ls.get('cekcv-v1-mine')||[];
+  const need=new Set(['c','s']),ok=(k,s)=>{if(!s.metadata.fromCache){need.delete(k);if(!need.size){stale=false;clearTimeout(late)}}if(!need.size)ready=true;refresh()};
+  const bad=()=>{stale=true;ready=true;refresh()},late=setTimeout(bad,10000);
+  db.doc('config/main').onSnapshot(s=>{const c=s.data()||{};cfg={price:+c.price>0?+c.price:75000,wa:String(c.wa||'').replace(/\D/g,''),off:Array.isArray(c.off)?c.off:[]};ok('c',s)},bad);
+  db.collection('slots').where('d','>=',today()).onSnapshot(s=>{slots=new Map(s.docs.map(d=>[d.id,d.data()]));ok('s',s)},bad);
+  if(role)db.collection('orders').onSnapshot(s=>{const a=s.docs.flatMap(d=>rows(d.data().items).map(o=>({...o,o:d.id})));orders=a.filter(o=>o.st!=='x');mine=a.filter(o=>o.o===me);refresh()},bad);
+  else if(live)db.doc('orders/'+me).onSnapshot(s=>{mine=rows(s.data()?.items);refresh()},()=>{});
+  refresh()};
+const boot=async()=>{const p=window.claude?.use?claude.use('db'):Promise.resolve(null);let done=false;
+  const alone=()=>{if(done)return;mine=ls.get('cekcv-v1-mine')||[];ready=true;refresh()},t=setTimeout(alone,10000);
+  const x=await p.catch(()=>null);clearTimeout(t);if(x){done=true;await connect(x)}else alone()};
+const start=d=>{if(d?.U){U={...U,...d.U};TAB=d.TAB||TAB}route();setInterval(tick,1000);setInterval(refresh,30000);boot()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({U,TAB}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
